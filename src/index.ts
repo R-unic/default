@@ -24,13 +24,3 @@ export type Default<T, Default extends T> = T & { readonly _default?: Default };
 export function defaults<T>(meta?: Modding.Many<DefaultMetadata<T>>): T {
   return meta as never;
 }
-
-interface MyStruct {
-  readonly id: Default<number, 1>;
-  readonly info: {
-    readonly name: Default<string, "John Doe">;
-    readonly age: number;
-  };
-}
-
-const x: MyStruct = defaults();
