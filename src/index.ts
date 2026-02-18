@@ -1,10 +1,15 @@
 import type { Modding } from "@flamework/core";
 
 type IsExactlyBoolean<T> = [T] extends [boolean] ? ([boolean] extends [T] ? true : false) : false;
+type DefaultMap<T extends object> = {
+  [K in keyof T]: DefaultMetadata<T[K]>;
+};
 
-type DefaultMetadata<T> = T extends null | undefined
+type DefaultMetadata<T> = undefined extends T
   ? undefined
-  : [T] extends [{ readonly _default?: infer V }]
+  : null extends T
+  ? undefined
+  : ["_default", T] extends [keyof T, { readonly _default?: infer V }]
   ? V
   : [T] extends [number]
   ? 0
@@ -13,9 +18,9 @@ type DefaultMetadata<T> = T extends null | undefined
   : IsExactlyBoolean<T> extends true
   ? false
   : [T] extends [unknown[]]
-  ? []
+  ? T extends { length: number } ? DefaultMap<T> : []
   : [T] extends [object]
-  ? { [K in keyof T]-?: DefaultMetadata<T[K]> }
+  ? DefaultMap<T>
   : never;
 
 export type Default<T, Default extends T> = T & { readonly _default?: Default };
